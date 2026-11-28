@@ -1,0 +1,1 @@
+Neuro reminders. inbox: encrypted subscriptions copied from the relay. outbox: encrypted, ready-to-send pushes and their results. Nothing here is readable without the sender key, which is not in this repository.

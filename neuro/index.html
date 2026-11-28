@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>נוירו</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="נוירו">
+<meta name="theme-color" content="#7C4DFF">
+<style>
+:root{--bg:#F6F2FF;--card:#fff;--ink:#22183D;--mute:#6B6189;--acc:#7C4DFF;--ok:#1E9E62;--warn:#C2410C}
+@media (prefers-color-scheme:dark){:root{--bg:#15111F;--card:#211B31;--ink:#F1ECFF;--mute:#A99FC6;--acc:#9C7BFF;--ok:#3CCB86;--warn:#FB923C}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,system-ui,"Segoe UI",Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+main{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:center}
+.mascot{width:120px;height:120px;margin:8px auto 0}
+h1{margin:0;font-size:28px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(60,30,120,.08);text-align:right}
+.card p{margin:.3em 0}
+button,a.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:600 18px/1.2 inherit;font-family:inherit;cursor:pointer;text-decoration:none;text-align:center}
+.primary{background:var(--acc);color:#fff}
+.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.status{font-weight:600}
+.ok{color:var(--ok)}.warn{color:var(--warn)}
+ol{margin:.4em 0;padding-inline-start:1.3em}
+.hidden{display:none}
+small{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+ <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB3D1"/><stop offset="1" stop-color="#F0789F"/></linearGradient></defs>
+ <path d="M60 18c-9-8-25-6-30 6-11 1-18 12-14 22-7 7-6 20 3 25 0 11 11 19 22 16 6 9 19 10 27 2 8 7 21 5 26-4 11 1 19-9 16-19 8-6 7-20-2-25 2-11-7-21-18-20-5-11-20-13-30-3z" fill="url(#g)"/>
+ <path d="M44 40c6 4 6 10 0 14M76 38c-6 4-6 11 1 15M58 30v14" stroke="#D45C85" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <circle cx="47" cy="66" r="6" fill="#22183D"/><circle cx="73" cy="66" r="6" fill="#22183D"/>
+ <circle cx="49" cy="64" r="2" fill="#fff"/><circle cx="75" cy="64" r="2" fill="#fff"/>
+ <path d="M51 80q9 8 18 0" stroke="#22183D" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+</svg>
+<h1>נוירו</h1>
+
+<section id="install" class="card hidden">
+ <p class="status">כדי שההתראות יגיעו, צריך להוסיף את הדף למסך הבית:</p>
+ <ol>
+  <li>לוחצים על כפתור השיתוף בספארי (הריבוע עם החץ).</li>
+  <li>בוחרים "הוספה למסך הבית".</li>
+  <li>פותחים את נוירו מהאייקון החדש.</li>
+ </ol>
+ <small>ההתראות של אייפון עובדות רק מאפליקציה שנוספה למסך הבית.</small>
+</section>
+
+<section id="enable" class="card hidden">
+ <p class="status">עוד צעד אחד: לאשר התראות.</p>
+ <p>נוירו ישלח תזכורת אחת בערב, רק ביום שעוד לא תרגלת.</p>
+ <button id="btnEnable" class="primary">הפעל התראות</button>
+</section>
+
+<section id="done" class="card hidden">
+ <p class="status ok">✓ ההתראות פעילות</p>
+ <p>מעכשיו התזכורת תגיע כהתראה רגילה בטלפון.</p>
+</section>
+
+<section id="blocked" class="card hidden">
+ <p class="status warn">ההתראות חסומות</p>
+ <p>הגדרות ← התראות ← נוירו ← לאפשר התראות. אחר כך לפתוח שוב את הדף.</p>
+</section>
+
+<p id="err" class="warn hidden"></p>
+
+<a class="btn primary" href="https://claude.ai/artifact/731p11aL52eJLnzuzJgmN4">פתח את נוירו ותרגל</a>
+</main>
+
+<script>
+const VAPID='BBik2hsdvO4N3TALUePtJcGpHRFfBwVXLob9nq4btPNf92I_H9Ef0FyNt7rYRvgnHHn_VsbIdwXSp-RJWVBs7-I';
+const RELAY_PUB={"kty":"EC","x":"deSKvMacz4fRAjEAAEhC7x1iMZPNfk56nn7nLESfw3w","y":"hDR2Yzx8QyoBfKTeX8EYLSJABjp2zqwgqIPiOC8uSek","crv":"P-256"};
+const TOPIC='neuro-relay-b837f0f3631519a5bd';
+const $=id=>document.getElementById(id);
+function show(id){for(const s of ['install','enable','done','blocked'])$(s).classList.toggle('hidden',s!==id)}
+function fail(m){const e=$('err');e.textContent=m;e.classList.remove('hidden')}
+function b64u(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function fromB64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+
+// The subscription is encrypted to a key only the reminder sender holds, then left in a relay mailbox.
+async function seal(obj){
+ const pub=await crypto.subtle.importKey('jwk',RELAY_PUB,{name:'ECDH',namedCurve:'P-256'},false,[]);
+ const eph=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'ECDH',public:pub},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+ const epk=await crypto.subtle.exportKey('jwk',eph.publicKey);
+ return JSON.stringify({v:1,epk:{x:epk.x,y:epk.y},iv:b64u(iv),ct:b64u(ct)});
+}
+async function send(sub){
+ const body=await seal({sub:sub.toJSON(),at:new Date().toISOString(),ua:navigator.userAgent.slice(0,80)});
+ const r=await fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body});
+ if(!r.ok)throw new Error('relay '+r.status);
+ try{localStorage.setItem('neuro-sub-sent',sub.endpoint)}catch(e){}
+}
+async function reg(){return navigator.serviceWorker.register('sw.js',{scope:'./'})}
+
+async function enable(){
+ try{
+  const p=await Notification.requestPermission();
+  if(p!=='granted'){show('blocked');return}
+  const r=await reg();await navigator.serviceWorker.ready;
+  let sub=await r.pushManager.getSubscription();
+  if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:fromB64u(VAPID)});
+  await send(sub);
+  show('done');
+  r.showNotification('🧠 נוירו מחובר',{body:'כך תיראה התזכורת בערב.',icon:'icon-192.png',tag:'neuro-hello'});
+ }catch(e){fail('משהו לא עבד: '+e.message)}
+}
+
+async function init(){
+ const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!standalone){show('install');return}
+ if(Notification.permission==='denied'){show('blocked');return}
+ if(Notification.permission==='granted'){
+  try{const r=await reg();await navigator.serviceWorker.ready;let sub=await r.pushManager.getSubscription();
+   if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:fromB64u(VAPID)});
+   await send(sub); // resent on every open, so a renewed subscription always reaches the sender
+   show('done');return}catch(e){fail('משהו לא עבד: '+e.message)}
+ }
+ show('enable');
+}
+$('btnEnable').onclick=enable;
+init();
+</script>
+</body>
+</html>
